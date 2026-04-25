@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+
+{% block title %}QuizZone — Result{% endblock %}
+
+{% block content %}
+<div class="result-page">
+
+  <!-- Score Circle -->
+  <div class="result-score-circle">
+    <div class="result-score-number">{{ score }}/{{ total }}</div>
+    <div class="result-score-label">Your Score</div>
+  </div>
+
+  <!-- Title -->
+  <h1 class="result-title">
+    {% if accuracy >= 80 %}
+      🔥 OUTSTANDING!
+    {% elif accuracy >= 60 %}
+      ⭐ WELL DONE!
+    {% elif accuracy >= 40 %}
+      💪 GOOD EFFORT!
+    {% else %}
+      🎯 KEEP PRACTICING!
+    {% endif %}
+  </h1>
+
+  <p style="color:var(--text-muted); font-size:1rem; margin-bottom:1rem;">
+    You completed the <strong style="color:var(--accent-cyan);">{{ topic }}</strong>
+    quiz on <span class="badge badge-{{ difficulty }}">{{ difficulty }}</span> difficulty
+  </p>
+
+  <!-- Stats Row -->
+  <div class="result-stats">
+    <div class="result-stat">
+      <div class="result-stat-value" style="color:var(--accent-green);">{{ correct }}</div>
+      <div class="result-stat-label">✅ Correct</div>
+    </div>
+    <div class="result-stat">
+      <div class="result-stat-value" style="color:var(--accent-pink);">{{ wrong }}</div>
+      <div class="result-stat-label">❌ Wrong</div>
+    </div>
+    <div class="result-stat">
+      <div class="result-stat-value" style="color:var(--accent-yellow);">{{ accuracy }}%</div>
+      <div class="result-stat-label">🎯 Accuracy</div>
+    </div>
+    <div class="result-stat">
+      <div class="result-stat-value" style="color:var(--accent-purple);">{{ avg_time }}s</div>
+      <div class="result-stat-label">⏱️ Avg Time</div>
+    </div>
+  </div>
+
+  <!-- Persona Analysis Button -->
+  <div class="card text-center mt-4 mb-4"
+    style="border-color:var(--accent-purple);
+    box-shadow:var(--shadow-glow);">
+    <div style="font-size:2.5rem; margin-bottom:1rem;">
+      {% if persona == 'strict' %}🧑‍⚖️
+      {% elif persona == 'cheerleader' %}📣
+      {% else %}🤫
+      {% endif %}
+    </div>
+    <p style="color:var(--text-secondary); margin-bottom:1.5rem; font-size:1.05rem;">
+      Your <strong style="color:var(--accent-cyan);">
+        {% if persona == 'strict' %}Strict Examiner
+        {% elif persona == 'cheerleader' %}Cheerleader
+        {% else %}Silent Observer
+        {% endif %}
+      </strong> has analysed your performance and is ready to deliver feedback!
+    </p>
+    <a href="{% url 'quiz:post_analysis' %}" class="btn btn-primary btn-lg">
+      🎭 See Persona Analysis →
+    </a>
+  </div>
+
+  <!-- Action Buttons -->
+  <div class="result-buttons">
+    <a href="{% url 'quiz:quiz_setup' %}" class="btn btn-outline">
+      🔄 Play Again
+    </a>
+    <a href="{% url 'users:dashboard' %}" class="btn btn-outline">
+      📊 Dashboard
+    </a>
+    <a href="{% url 'quiz:leaderboard' %}" class="btn btn-outline">
+      🏆 Leaderboard
+    </a>
+  </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,62 @@
+{% extends 'base.html' %}
+
+{% block title %}QuizZone — Welcome{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="hero-content">
+
+    <!-- Badge -->
+    <div class="hero-badge">⚡ Real-Time Quiz Platform</div>
+
+    <!-- Title -->
+    <h1 class="hero-title">QUIZ<span>ZONE</span></h1>
+
+    <!-- Subtitle -->
+    <p class="hero-subtitle">
+      Test your knowledge across Science, Math, History, Sports & more.<br/>
+      Choose your persona. Face the challenge. Prove your skills.
+    </p>
+
+    <!-- Buttons -->
+    <div class="hero-buttons">
+      {% if user.is_authenticated %}
+        <a href="{% url 'quiz:quiz_setup' %}" class="btn btn-primary btn-lg">
+          🎮 Start Playing
+        </a>
+        <a href="{% url 'users:dashboard' %}" class="btn btn-outline btn-lg">
+          📊 My Dashboard
+        </a>
+      {% else %}
+        <a href="{% url 'users:register' %}" class="btn btn-primary btn-lg">
+          🚀 Get Started
+        </a>
+        <a href="{% url 'users:login' %}" class="btn btn-outline btn-lg">
+          🔑 Login
+        </a>
+      {% endif %}
+    </div>
+
+    <!-- Stats -->
+    <div class="hero-stats">
+      <div class="hero-stat">
+        <div class="hero-stat-number">10+</div>
+        <div class="hero-stat-label">Topics</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-number">3</div>
+        <div class="hero-stat-label">Personas</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-number">∞</div>
+        <div class="hero-stat-label">Questions</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-number">100%</div>
+        <div class="hero-stat-label">Free</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+{% endblock %}

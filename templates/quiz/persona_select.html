@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+
+{% block title %}QuizZone — Choose Your Persona{% endblock %}
+
+{% block content %}
+<div class="persona-page">
+
+  <!-- Title -->
+  <h1 class="persona-title">🎭 Choose Your Quiz Companion</h1>
+  <p class="persona-sub">
+    Your persona motivates you before and analyses your performance after
+    — but stays silent during the quiz
+  </p>
+
+  <form method="POST">
+    {% csrf_token %}
+
+    <!-- Persona Cards -->
+    <div class="persona-grid">
+
+      <!-- Strict Examiner -->
+      <div
+        class="persona-card"
+        onclick="selectPersona(this, 'strict')"
+        data-persona="strict"
+      >
+        <div class="persona-icon">🧑‍⚖️</div>
+        <div class="persona-name">Strict Examiner</div>
+        <div class="persona-quote">
+          "No excuses. No shortcuts. Perform or repeat."
+        </div>
+        <div style="margin-top:1rem;">
+          <span class="badge" style="background:rgba(255,0,110,0.15);
+            color:var(--accent-pink);
+            border:1px solid rgba(255,0,110,0.3);">
+            Serious & Disciplined
+          </span>
+        </div>
+      </div>
+
+      <!-- Cheerleader -->
+      <div
+        class="persona-card"
+        onclick="selectPersona(this, 'cheerleader')"
+        data-persona="cheerleader"
+      >
+        <div class="persona-icon">📣</div>
+        <div class="persona-name">Cheerleader</div>
+        <div class="persona-quote">
+          "You've GOT this! Let's absolutely SMASH it! 🔥"
+        </div>
+        <div style="margin-top:1rem;">
+          <span class="badge" style="background:rgba(0,255,136,0.15);
+            color:var(--accent-green);
+            border:1px solid rgba(0,255,136,0.3);">
+            Energetic & Motivating
+          </span>
+        </div>
+      </div>
+
+      <!-- Silent Observer -->
+      <div
+        class="persona-card"
+        onclick="selectPersona(this, 'silent')"
+        data-persona="silent"
+      >
+        <div class="persona-icon">🤫</div>
+        <div class="persona-name">Silent Observer</div>
+        <div class="persona-quote">
+          "Quiz loaded. Proceed."
+        </div>
+        <div style="margin-top:1rem;">
+          <span class="badge" style="background:rgba(0,245,255,0.15);
+            color:var(--accent-cyan);
+            border:1px solid rgba(0,245,255,0.3);">
+            Minimal & Neutral
+          </span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Hidden Input -->
+    <input type="hidden" name="persona" id="selected-persona"/>
+
+    <!-- Error -->
+    {% if error %}
+    <div class="alert alert-error mb-3">❌ {{ error }}</div>
+    {% endif %}
+
+    <!-- Submit -->
+    <button
+      type="submit"
+      class="btn btn-primary btn-lg"
+      id="confirm-btn"
+      style="min-width:250px;"
+    >
+      Confirm Persona →
+    </button>
+
+  </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function selectPersona(el, persona) {
+  // Remove selected from all cards
+  document.querySelectorAll('.persona-card').forEach(card => {
+    card.classList.remove('selected');
+  });
+
+  // Add selected to clicked card
+  el.classList.add('selected');
+
+  // Update hidden input
+  document.getElementById('selected-persona').value = persona;
+
+  // Update button text
+  const names = {
+    strict: '🧑‍⚖️ Confirm — Strict Examiner →',
+    cheerleader: '📣 Confirm — Cheerleader →',
+    silent: '🤫 Confirm — Silent Observer →'
+  };
+  document.getElementById('confirm-btn').textContent = names[persona];
+}
+</script>
+{% endblock %}

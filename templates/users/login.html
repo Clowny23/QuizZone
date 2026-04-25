@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+
+{% block title %}QuizZone — Login{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+  <div class="auth-card">
+
+    <!-- Title -->
+    <h1 class="auth-title">WELCOME BACK</h1>
+    <p class="auth-subtitle">Login to continue your quiz journey</p>
+
+    <!-- Form -->
+    <form method="POST">
+      {% csrf_token %}
+
+      <div class="form-group">
+        <label class="form-label">Username</label>
+        <input
+          type="text"
+          name="username"
+          class="form-control"
+          placeholder="Enter your username"
+          required
+          autocomplete="off"
+        />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input
+          type="password"
+          name="password"
+          class="form-control"
+          placeholder="Enter your password"
+          required
+        />
+      </div>
+
+      {% if form.errors %}
+        <div class="alert alert-error">
+          ❌ Invalid username or password. Try again.
+        </div>
+      {% endif %}
+
+      <button type="submit" class="btn btn-primary btn-full btn-lg">
+        🔑 Login
+      </button>
+    </form>
+
+    <!-- Link -->
+    <div class="auth-link">
+      Don't have an account?
+      <a href="{% url 'users:register' %}">Register here</a>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,147 @@
+{% extends 'base.html' %}
+
+{% block title %}QuizZone — Leaderboard{% endblock %}
+
+{% block content %}
+<div class="leaderboard-page">
+
+  <!-- Title -->
+  <h1 class="leaderboard-title">🏆 Global Leaderboard</h1>
+  <p style="text-align:center; color:var(--text-muted);
+    margin-bottom:2rem; font-size:1rem;">
+    Top players across all topics and difficulties
+  </p>
+
+  <!-- Filter Bar -->
+  <div style="display:flex; gap:1rem; justify-content:center;
+    flex-wrap:wrap; margin-bottom:2rem;">
+    <a href="{% url 'quiz:leaderboard' %}"
+      class="btn {% if not selected_topic %}btn-primary{% else %}btn-outline{% endif %}">
+      🌐 All Topics
+    </a>
+    {% for topic in topics %}
+    <a href="{% url 'quiz:leaderboard' %}?topic={{ topic.id }}"
+      class="btn {% if selected_topic == topic.id|stringformat:'s' %}btn-primary{% else %}btn-outline{% endif %}"
+      style="padding:0.6rem 1.2rem; font-size:0.85rem;">
+      {{ topic.name }}
+    </a>
+    {% endfor %}
+  </div>
+
+  <!-- Leaderboard Table -->
+  {% if scores %}
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>Rank</th>
+          <th>Player</th>
+          <th>Topic</th>
+          <th>Difficulty</th>
+          <th>Score</th>
+          <th>Accuracy</th>
+          <th>Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for score in scores %}
+        <tr {% if score.username == request.user.username %}
+          style="background:rgba(124,58,237,0.1);"
+          {% endif %}>
+
+          <!-- Rank -->
+          <td>
+            <span class="rank-badge
+              {% if forloop.counter == 1 %}rank-1
+              {% elif forloop.counter == 2 %}rank-2
+              {% elif forloop.counter == 3 %}rank-3
+              {% endif %}">
+              {% if forloop.counter == 1 %}🥇
+              {% elif forloop.counter == 2 %}🥈
+              {% elif forloop.counter == 3 %}🥉
+              {% else %}#{{ forloop.counter }}
+              {% endif %}
+            </span>
+          </td>
+
+          <!-- Player -->
+          <td>
+            <div style="display:flex; align-items:center; gap:0.8rem;">
+              <div class="nav-avatar" style="width:32px; height:32px;
+                font-size:0.75rem;">
+                {{ score.username|first|upper }}
+              </div>
+              <span style="color:var(--text-primary); font-weight:600;">
+                {{ score.username }}
+                {% if score.username == request.user.username %}
+                
+                <span style="color:var(--accent-cyan);
+                  font-size:0.75rem;"> (You)</span>
+                {% endif %}
+              </span>
+            </div>
+          </td>
+
+          <!-- Topic -->
+          <td style="color:var(--text-secondary);">
+            {{ score.topic }}
+          </td>
+
+          <!-- Difficulty -->
+          <td>
+            <span class="badge badge-{{ score.difficulty }}">
+              {{ score.difficulty }}
+            </span>
+          </td>
+
+          <!-- Score -->
+          <td style="color:var(--accent-cyan);
+            font-family:'Orbitron',monospace;
+            font-weight:700;">
+            {{ score.score }}/{{ score.total }}
+          </td>
+
+          <!-- Accuracy -->
+          <td>
+            <span style="color:
+              {% if score.percentage >= 80 %}var(--accent-green)
+              {% elif score.percentage >= 50 %}var(--accent-yellow)
+              {% else %}var(--accent-pink)
+              {% endif %}; font-weight:700;">
+              {{ score.percentage }}%
+            </span>
+          </td>
+
+          <!-- Date -->
+          <td style="color:var(--text-muted);">
+            {{ score.date_played|date:"M d, Y" }}
+          </td>
+
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  {% else %}
+  <!-- Empty State -->
+  <div class="card text-center" style="padding:3rem;">
+    <div style="font-size:3rem; margin-bottom:1rem;">🏆</div>
+    <p style="color:var(--text-muted); font-size:1.1rem;">
+      No scores yet! Be the first to top the leaderboard.
+    </p>
+    <a href="{% url 'quiz:quiz_setup' %}" class="btn btn-primary mt-3">
+      🎮 Play Now
+    </a>
+  </div>
+  {% endif %}
+
+  <!-- Back Button -->
+  <div style="text-align:center; margin-top:2rem;">
+    <a href="{% url 'users:dashboard' %}" class="btn btn-outline">
+      ← Back to Dashboard
+    </a>
+  </div>
+
+</div>
+{% endblock %}

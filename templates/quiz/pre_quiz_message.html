@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+
+{% block title %}QuizZone — Get Ready!{% endblock %}
+
+{% block content %}
+<div class="pre-quiz-page">
+  <div class="pre-quiz-card">
+
+    <!-- Persona Icon -->
+    <div class="pre-quiz-persona">
+      {% if persona == 'strict' %}🧑‍⚖️
+      {% elif persona == 'cheerleader' %}📣
+      {% else %}🤫
+      {% endif %}
+    </div>
+
+    <!-- Persona Name -->
+    <div class="pre-quiz-name">
+      {% if persona == 'strict' %}STRICT EXAMINER
+      {% elif persona == 'cheerleader' %}CHEERLEADER
+      {% else %}SILENT OBSERVER
+      {% endif %}
+    </div>
+
+    <!-- Divider -->
+    <div style="width:60px; height:2px;
+      background:var(--gradient-main);
+      margin:0 auto 1.5rem;">
+    </div>
+
+    <!-- Message -->
+    <div class="pre-quiz-message">
+      "{{ pre_message }}"
+    </div>
+
+    <!-- Quiz Info -->
+    <div style="display:flex; justify-content:center;
+      gap:1rem; flex-wrap:wrap; margin-bottom:2rem;">
+      <span class="badge" style="background:rgba(124,58,237,0.15);
+        color:var(--accent-purple);
+        border:1px solid rgba(124,58,237,0.3);
+        font-size:0.85rem; padding:0.4rem 1rem;">
+        📚 {{ topic }}
+      </span>
+      <span class="badge badge-{{ difficulty }}"
+        style="font-size:0.85rem; padding:0.4rem 1rem;">
+        🎯 {{ difficulty|capfirst }}
+      </span>
+      <span class="badge" style="background:rgba(0,245,255,0.15);
+        color:var(--accent-cyan);
+        border:1px solid rgba(0,245,255,0.3);
+        font-size:0.85rem; padding:0.4rem 1rem;">
+        🔢 {{ total }} Questions
+      </span>
+    </div>
+
+    <!-- Start Button -->
+    <a href="{% url 'quiz:quiz_page' %}" class="btn btn-primary btn-lg"
+      style="min-width:220px;">
+      ⚡ Start Quiz Now!
+    </a>
+
+    <!-- Small Note -->
+    <p style="color:var(--text-muted); font-size:0.85rem; margin-top:1.5rem;">
+      Your companion will stay silent during the quiz 🤐<br/>
+      Feedback will be delivered after completion.
+    </p>
+
+  </div>
+</div>
+{% endblock %}

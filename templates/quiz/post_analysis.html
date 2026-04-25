@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+
+{% block title %}QuizZone — Persona Analysis{% endblock %}
+
+{% block content %}
+<div class="analysis-page">
+
+  <!-- Title -->
+  <div style="text-align:center; margin-bottom:2rem;">
+    <h1 style="font-family:'Orbitron',monospace; font-size:1.8rem;
+      font-weight:900; background:var(--gradient-main);
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+      background-clip:text;">
+      🎭 Persona Analysis
+    </h1>
+    <p style="color:var(--text-muted); margin-top:0.5rem;">
+      Your companion has reviewed your performance
+    </p>
+  </div>
+
+  <!-- Persona Message Card -->
+  <div class="analysis-card">
+
+    <!-- Persona Header -->
+    <div class="analysis-persona">
+      <div class="analysis-persona-icon">
+        {% if persona == 'strict' %}🧑‍⚖️
+        {% elif persona == 'cheerleader' %}📣
+        {% else %}🤫
+        {% endif %}
+      </div>
+      <div>
+        <div class="analysis-persona-name">
+          {% if persona == 'strict' %}STRICT EXAMINER
+          {% elif persona == 'cheerleader' %}CHEERLEADER
+          {% else %}SILENT OBSERVER
+          {% endif %}
+        </div>
+        <div style="color:var(--text-muted); font-size:0.85rem;">
+          Your Quiz Companion
+        </div>
+      </div>
+    </div>
+
+    <!-- Persona Message -->
+    <div class="analysis-message">
+      {{ analysis.accuracy_msg }}
+    </div>
+
+  </div>
+
+  <!-- Performance Insights -->
+  <div class="section-title">📊 Performance Insights</div>
+
+  <div class="analysis-insights">
+
+    <div class="insight-item">
+      <div class="insight-label">🎯 Accuracy</div>
+      <div class="insight-value"
+        style="color:var(--accent-cyan);
+        font-family:'Orbitron',monospace;
+        font-size:1.3rem; font-weight:900;">
+        {{ percentage }}%
+      </div>
+    </div>
+
+    <div class="insight-item">
+      <div class="insight-label">⏱️ Time Pattern</div>
+      <div class="insight-value">{{ analysis.time_pattern }}</div>
+    </div>
+
+    <div class="insight-item">
+      <div class="insight-label">📚 Weak Area</div>
+      <div class="insight-value" style="color:var(--accent-pink);">
+        {{ analysis.wrong_count }} wrong answers
+      </div>
+    </div>
+
+    <div class="insight-item">
+      <div class="insight-label">🏆 Performance</div>
+      <div class="insight-value" style="color:var(--accent-green);">
+        {{ analysis.correct_count }}/{{ total }} correct
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Improvement Suggestion -->
+  <div class="analysis-card mt-4"
+    style="border-color:var(--accent-cyan);
+    box-shadow:var(--shadow-cyan);">
+    <div style="font-size:1.5rem; margin-bottom:1rem;">💡</div>
+    <div class="section-title" style="margin-bottom:1rem;">
+      Next Steps
+    </div>
+    <p style="color:var(--text-primary);
+      font-size:1.05rem; line-height:1.8;
+      font-weight:500;">
+      {{ analysis.improvement_msg }} {{ analysis.next_step }}
+    </p>
+  </div>
+
+  <!-- Action Buttons -->
+  <div class="result-buttons mt-4">
+    <a href="{% url 'quiz:quiz_setup' %}" class="btn btn-primary btn-lg">
+      🎮 Play Again
+    </a>
+    <a href="{% url 'users:dashboard' %}" class="btn btn-outline">
+      📊 Dashboard
+    </a>
+    <a href="{% url 'quiz:leaderboard' %}" class="btn btn-outline">
+      🏆 Leaderboard
+    </a>
+  </div>
+
+</div>
+{% endblock %}

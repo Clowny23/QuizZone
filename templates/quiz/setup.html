@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+
+{% block title %}QuizZone — Setup Quiz{% endblock %}
+
+{% block content %}
+<div class="setup-page">
+
+  <!-- Title -->
+  <h1 class="setup-title">⚙️ Setup Your Quiz</h1>
+  <p class="setup-sub">Choose your topic, difficulty level, and number of questions to begin.</p>
+
+  <form method="POST">
+    {% csrf_token %}
+
+    <!-- TOPIC SELECTION -->
+    <div class="mb-4">
+      <div class="option-label">📚 Choose Topic</div>
+      <div class="options-grid">
+        {% for topic in topics %}
+<button
+  type="button"
+  class="option-btn"
+  data-group="topic"
+  data-value="{{ topic.0 }}"
+  onclick="selectOption(this, 'topic')"
+>
+  {{ topic.1 }}
+</button>
+{% endfor %}
+      </div>
+      <input type="hidden" name="topic" id="selected-topic"/>
+    </div>
+
+    <!-- DIFFICULTY SELECTION -->
+    <div class="mb-4">
+      <div class="option-label">🎯 Choose Difficulty</div>
+      <div class="options-grid" style="grid-template-columns: repeat(3, 1fr);">
+        <button type="button" class="option-btn" data-group="difficulty"
+          data-value="easy" onclick="selectOption(this, 'difficulty')">
+          😊 Easy
+        </button>
+        <button type="button" class="option-btn" data-group="difficulty"
+          data-value="medium" onclick="selectOption(this, 'difficulty')">
+          😐 Medium
+        </button>
+        <button type="button" class="option-btn" data-group="difficulty"
+          data-value="hard" onclick="selectOption(this, 'difficulty')">
+          😤 Hard
+        </button>
+      </div>
+      <input type="hidden" name="difficulty" id="selected-difficulty"/>
+    </div>
+
+    <!-- QUESTIONS COUNT -->
+    <div class="mb-4">
+      <div class="option-label">🔢 Number of Questions</div>
+      <div class="options-grid" style="grid-template-columns: repeat(4, 1fr);">
+        <button type="button" class="option-btn" data-group="amount"
+          data-value="5" onclick="selectOption(this, 'amount')">
+          5 Questions
+        </button>
+        <button type="button" class="option-btn" data-group="amount"
+          data-value="10" onclick="selectOption(this, 'amount')">
+          10 Questions
+        </button>
+        <button type="button" class="option-btn" data-group="amount"
+          data-value="15" onclick="selectOption(this, 'amount')">
+          15 Questions
+        </button>
+        <button type="button" class="option-btn" data-group="amount"
+          data-value="20" onclick="selectOption(this, 'amount')">
+          20 Questions
+        </button>
+      </div>
+      <input type="hidden" name="amount" id="selected-amount"/>
+    </div>
+
+    <!-- ERROR -->
+    {% if error %}
+    <div class="alert alert-error">❌ {{ error }}</div>
+    {% endif %}
+
+    <!-- SUBMIT -->
+    <button type="submit" class="btn btn-primary btn-full btn-lg">
+      🎭 Next — Choose Your Persona →
+    </button>
+
+  </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function selectOption(el, group) {
+  // Remove selected from all in group
+  document.querySelectorAll(`[data-group="${group}"]`).forEach(btn => {
+    btn.classList.remove('selected');
+  });
+
+  // Add selected to clicked
+  el.classList.add('selected');
+
+  // Update hidden input
+  document.getElementById(`selected-${group}`).value = el.dataset.value;
+}
+</script>
+{% endblock %}

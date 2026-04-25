@@ -1,0 +1,274 @@
+{% extends 'base.html' %}
+
+{% block title %}QuizZone — Quiz{% endblock %}
+
+{% block content %}
+<div class="quiz-page">
+
+  <!-- Quiz Header -->
+  <div class="quiz-header">
+    <div class="quiz-progress-text">
+      QUESTION <span id="current-q">1</span> OF <span id="total-q">{{ total }}</span>
+    </div>
+    <div class="quiz-timer" id="timer">30</div>
+  </div>
+
+  <!-- Progress Bar -->
+  <div class="progress-bar-container">
+    <div class="progress-bar-fill" id="progress-bar" style="width:0%;"></div>
+  </div>
+
+  <!-- Question Card -->
+  <div class="question-card">
+    <div class="question-number" id="question-number">QUESTION 1</div>
+    <div class="question-text" id="question-text">Loading question...</div>
+  </div>
+
+  <!-- Options -->
+  <div class="options-container" id="options-container">
+    <button class="option-item" onclick="selectAnswer(this, 0)">
+      <span class="option-letter">A</span>
+      <span class="option-text" id="opt-0"></span>
+    </button>
+    <button class="option-item" onclick="selectAnswer(this, 1)">
+      <span class="option-letter">B</span>
+      <span class="option-text" id="opt-1"></span>
+    </button>
+    <button class="option-item" onclick="selectAnswer(this, 2)">
+      <span class="option-letter">C</span>
+      <span class="option-text" id="opt-2"></span>
+    </button>
+    <button class="option-item" onclick="selectAnswer(this, 3)">
+      <span class="option-letter">D</span>
+      <span class="option-text" id="opt-3"></span>
+    </button>
+  </div>
+
+  <!-- Next Button -->
+  <div style="text-align:right; margin-top:1.5rem;">
+    <button
+      class="btn btn-primary btn-lg"
+      id="next-btn"
+      onclick="nextQuestion()"
+      style="display:none;"
+    >
+      Next Question →
+    </button>
+    <button
+      class="btn btn-primary btn-lg"
+      id="submit-btn"
+      onclick="submitQuiz()"
+      style="display:none;"
+    >
+      🏁 Submit Quiz
+    </button>
+  </div>
+
+  <!-- Hidden Form -->
+  <form method="POST" id="quiz-form" action="{% url 'quiz:quiz_result' %}">
+    {% csrf_token %}
+    <input type="hidden" name="answers" id="answers-input"/>
+    <input type="hidden" name="time_data" id="time-data-input"/>
+    <input type="hidden" name="topic" value="{{ topic }}"/>
+    <input type="hidden" name="difficulty" value="{{ difficulty }}"/>
+    <input type="hidden" name="persona" value="{{ persona }}"/>
+  </form>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // === QUIZ DATA FROM DJANGO ===
+  const questions = {{ questions|safe }};
+  console.log("Q0:", questions[0]); 
+  const TIMER_SECONDS = 30;
+
+  // === STATE ===
+  let currentIndex = 0;
+  let selectedAnswer = null;
+  let answers = [];
+  let timeData = [];
+  let timerInterval = null;
+  let timeLeft = TIMER_SECONDS;
+  let answerLocked = false;
+
+  // === INIT ===
+  document.addEventListener('DOMContentLoaded', () => {
+    loadQuestion(currentIndex);
+  });
+
+  // === LOAD QUESTION ===
+  function loadQuestion(index) {
+    const q = questions[index];
+    answerLocked = false;
+    selectedAnswer = null;
+
+    // Update header
+    document.getElementById('current-q').textContent = index + 1;
+    document.getElementById('total-q').textContent = questions.length;
+    document.getElementById('question-number').textContent = `QUESTION ${index + 1}`;
+    document.getElementById('question-text').textContent = decodeHTML(q.question);
+
+    // Update progress bar
+    const progress = (index / questions.length) * 100;
+    document.getElementById('progress-bar').style.width = progress + '%';
+
+    // Load options
+    const opts = q.options || q.choices || q.answers || [];
+    q.answers.forEach((opt, i) => {
+      document.getElementById(`opt-${i}`).textContent = decodeHTML(opt);
+    });
+
+    // Reset option styles
+    document.querySelectorAll('.option-item').forEach(btn => {
+      btn.classList.remove('correct', 'wrong');
+      btn.style.pointerEvents = 'auto';
+    });
+
+    // Hide buttons
+    document.getElementById('next-btn').style.display = 'none';
+    document.getElementById('submit-btn').style.display = 'none';
+
+    // Start timer
+    startTimer();
+  }
+
+  // === TIMER ===
+  function startTimer() {
+    clearInterval(timerInterval);
+    timeLeft = TIMER_SECONDS;
+    updateTimerDisplay();
+
+    timerInterval = setInterval(() => {
+      timeLeft--;
+      updateTimerDisplay();
+
+      if (timeLeft <= 0) {
+        clearInterval(timerInterval);
+        autoSubmitAnswer();
+      }
+    }, 1000);
+  }
+
+  function updateTimerDisplay() {
+    const timerEl = document.getElementById('timer');
+    timerEl.textContent = timeLeft;
+    timerEl.className = 'quiz-timer';
+
+    if (timeLeft <= 10 && timeLeft > 5) {
+      timerEl.classList.add('warning');
+    } else if (timeLeft <= 5) {
+      timerEl.classList.add('danger');
+    }
+  }
+
+  // === SELECT ANSWER ===
+  function selectAnswer(el, index) {
+    if (answerLocked) return;
+    answerLocked = true;
+    clearInterval(timerInterval);
+
+    const timeTaken = TIMER_SECONDS - timeLeft;
+    const q = questions[currentIndex];
+    selectedAnswer = index;
+
+    const correctAnswer = q.correct;
+    const selectedText = document.getElementById(`opt-${index}`).textContent;
+
+    // Highlight correct and wrong
+    document.querySelectorAll('.option-item').forEach((btn, i) => {
+      btn.style.pointerEvents = 'none';
+      const optText = document.getElementById(`opt-${i}`).textContent;
+      if (optText.trim() === decodeHTML(correctAnswer).trim()) {
+        btn.classList.add('correct');
+      } else if (i === index) {
+        btn.classList.add('wrong');
+      }
+    });
+
+    // Save answer
+    answers.push({
+      question: q.question,
+      selected: selectedText,
+      correct: correctAnswer,
+      is_correct: selectedText === decodeHTML(correctAnswer)
+    });
+
+    timeData.push(timeTaken);
+
+    // Show next or submit
+    if (currentIndex + 1 < questions.length) {
+      document.getElementById('next-btn').style.display = 'inline-flex';
+    } else {
+      document.getElementById('submit-btn').style.display = 'inline-flex';
+    }
+  }
+
+  // === AUTO SUBMIT (time ran out) ===
+  function autoSubmitAnswer() {
+    if (answerLocked) return;
+    answerLocked = true;
+
+    const q = questions[currentIndex];
+
+    answers.push({
+      question: q.question,
+      selected: null,
+      correct: q.correct,
+      is_correct: false
+    });
+
+    timeData.push(TIMER_SECONDS);
+
+    // Show correct answer
+    document.querySelectorAll('.option-item').forEach((btn, i) => {
+      btn.style.pointerEvents = 'none';
+      const optText = document.getElementById(`opt-${i}`).textContent;
+      if (optText === decodeHTML(q.correct)) {
+        btn.classList.add('correct');
+      }
+    });
+
+    if (currentIndex + 1 < questions.length) {
+      document.getElementById('next-btn').style.display = 'inline-flex';
+    } else {
+      document.getElementById('submit-btn').style.display = 'inline-flex';
+    }
+  }
+
+  // === NEXT QUESTION ===
+  function nextQuestion() {
+    currentIndex++;
+    loadQuestion(currentIndex);
+  }
+
+  // === SUBMIT QUIZ ===
+  function submitQuiz() {
+  const form = document.getElementById('quiz-form');
+
+  answers.forEach((ans, i) => {
+    const ansInput = document.createElement('input');
+    ansInput.type = 'hidden';
+    ansInput.name = `answer_${i}`;
+    ansInput.value = ans.selected || '';
+    form.appendChild(ansInput);
+
+    const timeInput = document.createElement('input');
+    timeInput.type = 'hidden';
+    timeInput.name = `time_${i}`;
+    timeInput.value = timeData[i] || 0;
+    form.appendChild(timeInput);
+  });
+
+  form.submit();
+}
+
+  // === DECODE HTML ENTITIES ===
+  function decodeHTML(html) {
+    const txt = document.createElement('textarea');
+    txt.innerHTML = html;
+    return txt.value;
+  }
+</script>
+{% endblock %}

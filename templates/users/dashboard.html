@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+
+{% block title %}QuizZone — Dashboard{% endblock %}
+
+{% block content %}
+<div class="dashboard">
+
+  <!-- Header -->
+  <div class="dashboard-header">
+    <h1 class="dashboard-greeting">Welcome back, {{ user.username }}</h1>
+    <p class="dashboard-sub">Ready for today's challenge? Your stats are looking great.</p>
+    <div style="margin-top:1rem; display:flex; gap:1rem; flex-wrap:wrap;">
+      <a href="{% url 'quiz:quiz_setup' %}" class="btn btn-primary">🎮 Start New Quiz</a>
+      <a href="{% url 'quiz:leaderboard' %}" class="btn btn-outline"> Leaderboard</a>
+    </div>
+  </div>
+
+  <!-- Stats Grid -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon">🎯</div>
+      <div class="stat-label">Total Quizzes</div>
+      <div class="stat-value">{{ total_quizzes }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">⭐</div>
+      <div class="stat-label">Best Score</div>
+      <div class="stat-value">{{ best_score }}</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">📊</div>
+      <div class="stat-label">Avg Score</div>
+      <div class="stat-value">{{ avg_score }}%</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">🏆</div>
+      <div class="stat-label">Global Rank</div>
+      <div class="stat-value">#{{ global_rank }}</div>
+    </div>
+  </div>
+
+  <!-- Recent History -->
+  <div class="section-title">📋 Recent Quiz History — Your last 5 sessions</div>
+
+  {% if recent_scores %}
+  <div class="table-container">
+    <table>
+      <thead>
+        <tr>
+          <th>Topic</th>
+          <th>Difficulty</th>
+          <th>Score</th>
+          <th>Accuracy</th>
+          <th>Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for score in recent_scores %}
+        <tr>
+          <td style="color:var(--text-primary); font-weight:600;">
+            {{ score.topic }}
+          </td>
+          <td>
+            <span class="badge badge-{{ score.difficulty }}">
+              {{ score.difficulty }}
+            </span>
+          </td>
+          <td style="color:var(--accent-cyan); font-family:'Orbitron',monospace; font-weight:700;">
+            {{ score.score }}/{{ score.total }}
+          </td>
+          <td style="color:var(--accent-green);">
+           {{ score.percentage }}%
+          </td>
+          <td style="color:var(--text-muted);">
+            {{ score.date_played|date:"M d, Y" }}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="card text-center" style="padding:3rem;">
+    <div style="font-size:3rem; margin-bottom:1rem;">🎮</div>
+    <p style="color:var(--text-muted); font-size:1.1rem;">
+      No quizzes yet! Start your first quiz now.
+    </p>
+    <a href="{% url 'quiz:quiz_setup' %}" class="btn btn-primary mt-3">
+      🚀 Play Now
+    </a>
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}
